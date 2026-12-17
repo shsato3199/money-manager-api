@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# API動作確認用のCookieファイル
+cookies.txt
