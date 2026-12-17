@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import com.shsato.moneymanagerapi.auth.service.CurrentUserService;
 
 import org.springframework.http.HttpStatus;
 
@@ -26,9 +27,11 @@ import java.util.List;
 public class ExpenseController {
 
     private final ExpenseService expenseService;
-
-    public ExpenseController(ExpenseService expenseService) {
+    private final CurrentUserService currentUserService;
+    
+    public ExpenseController(ExpenseService expenseService,CurrentUserService currentUserService) {
         this.expenseService = expenseService;
+        this.currentUserService = currentUserService;
     }
 
     // ログインユーザーの指定年月の変動費支出一覧を取得する。
@@ -37,8 +40,8 @@ public class ExpenseController {
             @RequestParam int year,
             @RequestParam int month) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
         return expenseService.getVariableExpenses(userId, year, month);
     }
 
@@ -48,8 +51,8 @@ public class ExpenseController {
     public void createExpense(
             @RequestBody ExpenseRequest request) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
         expenseService.createVariableExpense(userId, request);
     }
 
@@ -60,8 +63,8 @@ public class ExpenseController {
             @PathVariable Long id,
             @RequestBody ExpenseRequest request) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
         expenseService.updateVariableExpense(userId, id, request);
     }
 
@@ -70,8 +73,8 @@ public class ExpenseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteExpense(@PathVariable Long id) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
         expenseService.deleteVariableExpense(userId, id);
     }
 }

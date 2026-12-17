@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.shsato.moneymanagerapi.auth.service.CurrentUserService;
 
 import java.util.List;
 
@@ -17,9 +18,11 @@ import java.util.List;
 public class SummaryController {
 
     private final SummaryService summaryService;
+    private final CurrentUserService currentUserService;
 
-    public SummaryController(SummaryService summaryService) {
+    public SummaryController(SummaryService summaryService,CurrentUserService currentUserService) {
         this.summaryService = summaryService;
+        this.currentUserService = currentUserService;
     }
 
     // ログインユーザーの指定年月の固定費合計・変動費合計・総支出を取得する。
@@ -28,8 +31,8 @@ public class SummaryController {
             @RequestParam int year,
             @RequestParam int month) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         return summaryService.getMonthlySummary(userId, year, month);
     }
@@ -40,8 +43,8 @@ public class SummaryController {
             @RequestParam int year,
             @RequestParam int month) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         return summaryService.getCategorySummary(userId, year, month);
     }
@@ -52,8 +55,8 @@ public class SummaryController {
             @RequestParam int year,
             @RequestParam int month) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         return summaryService.getPaymentSummary(userId, year, month);
     }

@@ -4,6 +4,7 @@ import com.shsato.moneymanagerapi.fixedexpense.dto.FixedExpenseRequest;
 import com.shsato.moneymanagerapi.fixedexpense.dto.FixedExpenseResponse;
 import com.shsato.moneymanagerapi.fixedexpense.dto.FixedExpenseTemplateResponse;
 import com.shsato.moneymanagerapi.fixedexpense.service.FixedExpenseService;
+import com.shsato.moneymanagerapi.auth.service.CurrentUserService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +17,11 @@ import java.util.List;
 public class FixedExpenseController {
 
     private final FixedExpenseService fixedExpenseService;
+    private final CurrentUserService currentUserService;
 
-    public FixedExpenseController(FixedExpenseService fixedExpenseService) {
+    public FixedExpenseController(FixedExpenseService fixedExpenseService,CurrentUserService currentUserService) {
         this.fixedExpenseService = fixedExpenseService;
+        this.currentUserService = currentUserService;
     }
 
     // ログインユーザーの指定年月の固定費支出一覧を取得する。
@@ -27,8 +30,8 @@ public class FixedExpenseController {
             @RequestParam int year,
             @RequestParam int month) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         return fixedExpenseService.getFixedExpenses(userId, year, month);
     }
@@ -36,7 +39,7 @@ public class FixedExpenseController {
     @GetMapping("/templates")
     public List<FixedExpenseTemplateResponse> getFixedExpenseTemplates() {
 
-        Long userId = 1L;
+        Long userId = currentUserService.getCurrentUserId();
 
         return fixedExpenseService.getFixedExpenseTemplates(userId);
     }
@@ -46,8 +49,8 @@ public class FixedExpenseController {
     public void createFixedExpense(
             @RequestBody FixedExpenseRequest request) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         fixedExpenseService.createFixedExpense(userId, request);
     }
@@ -58,8 +61,8 @@ public class FixedExpenseController {
             @PathVariable Long id,
             @RequestBody FixedExpenseRequest request) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         fixedExpenseService.updateFixedExpenseTemplate(
                 userId,
@@ -74,8 +77,8 @@ public class FixedExpenseController {
     public void deleteFixedExpenseTemplate(
             @PathVariable Long id) {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         fixedExpenseService.deleteFixedExpenseTemplate(
                 userId,
@@ -87,8 +90,8 @@ public class FixedExpenseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void generateFixedExpenses() {
 
-        // TODO: Googleログイン実装後はSessionからuserIdを取得する。
-        Long userId = 1L;
+        // Googleログイン後のユーザーIDを使用する。
+        Long userId = currentUserService.getCurrentUserId();
 
         // 固定費の自動生成処理を実行する。
         fixedExpenseService.generateFixedExpenses(userId);
