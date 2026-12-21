@@ -5,6 +5,7 @@ import com.shsato.moneymanagerapi.fixedexpense.dto.FixedExpenseResponse;
 import com.shsato.moneymanagerapi.fixedexpense.dto.FixedExpenseTemplateResponse;
 import com.shsato.moneymanagerapi.fixedexpense.mapper.FixedExpenseMapper;
 import com.shsato.moneymanagerapi.fixedexpense.mapper.FixedExpenseTemplateMapper;
+import com.shsato.moneymanagerapi.common.service.ExpenseMasterValidationService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,13 +23,16 @@ public class FixedExpenseService {
 
     private final FixedExpenseMapper fixedExpenseMapper;
     private final FixedExpenseTemplateMapper fixedExpenseTemplateMapper;
+    private final ExpenseMasterValidationService expenseMasterValidationService;
 
     public FixedExpenseService(
             FixedExpenseMapper fixedExpenseMapper,
-            FixedExpenseTemplateMapper fixedExpenseTemplateMapper
+            FixedExpenseTemplateMapper fixedExpenseTemplateMapper,
+            ExpenseMasterValidationService expenseMasterValidationService
     ) {
         this.fixedExpenseMapper = fixedExpenseMapper;
         this.fixedExpenseTemplateMapper = fixedExpenseTemplateMapper;
+        this.expenseMasterValidationService = expenseMasterValidationService;
     }
 
     // 指定年月の固定費一覧取得。
@@ -104,15 +108,12 @@ public class FixedExpenseService {
             );
         }
 
-        // カテゴリ・支払元チェック。
-        if (request.categoryId() == null
-                || request.paymentMethodId() == null) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "カテゴリまたは支払元が未指定です。"
-            );
-        }
+        // カテゴリ・支払元の必須チェックおよび所有者・有効状態チェック。
+        expenseMasterValidationService.validate(
+                userId,
+                request.categoryId(),
+                request.paymentMethodId()
+        );
 
         // 支払日チェック。
         if (request.paymentDay() == null
@@ -270,13 +271,12 @@ public class FixedExpenseService {
             );
         }
 
-        // カテゴリ・支払元チェック。
-        if (request.categoryId() == null || request.paymentMethodId() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "カテゴリまたは支払元が未指定です。"
-            );
-        }
+        // カテゴリ・支払元の必須チェックおよび所有者・有効状態チェック。
+        expenseMasterValidationService.validate(
+                userId,
+                request.categoryId(),
+                request.paymentMethodId()
+        );
 
         // 支払日チェック。
         if (request.paymentDay() == null

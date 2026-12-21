@@ -59,8 +59,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/current-date").authenticated()
                         // ログインユーザー情報取得APIは認証必須とする。
                         .requestMatchers("/api/auth/me").authenticated()
-                        // TODO: ユーザー分離・所有者チェックの確認後に家計簿APIへのアクセスを許可する。
-                        .requestMatchers("/api/**").denyAll()
+                        // ユーザー分離・所有者チェックの確認後に家計簿APIへのアクセスを許可する。
+                        //.requestMatchers("/api/**").denyAll()
+                        // 認証済みユーザーに家計簿APIへのアクセスを許可する。
+                        .requestMatchers("/api/**").authenticated()
                         // その他のアクセスも認証必須とする。
                         .anyRequest().authenticated()
                 )
