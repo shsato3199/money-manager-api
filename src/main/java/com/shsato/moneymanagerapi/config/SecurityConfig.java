@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -82,6 +83,24 @@ public class SecurityConfig {
                         )
                         // Googleログイン成功後はNuxtのホーム画面へ遷移する。
                         .defaultSuccessUrl(frontendUrl + "/", true)
+                )
+
+                // ログアウト処理を設定する。
+                .logout(logout -> logout
+                        // ログアウトAPIのURLを設定する。
+                        .logoutUrl("/api/auth/logout")
+                        // HTTP Sessionを無効化する。
+                        .invalidateHttpSession(true)
+                        // Spring Securityが管理する認証情報をクリアする。
+                        .clearAuthentication(true)
+                        // ブラウザのSession Cookieを削除する。
+                        .deleteCookies("JSESSIONID")
+                        // ログアウト成功時は204 No Contentを返却する。
+                        .logoutSuccessHandler(
+                                new HttpStatusReturningLogoutSuccessHandler(
+                                        HttpStatus.NO_CONTENT
+                                )
+                        )
                 );
 
         return http.build();
