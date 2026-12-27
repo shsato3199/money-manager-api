@@ -16,12 +16,17 @@ public class CustomOidcUserService
         implements OAuth2UserService<OidcUserRequest, OidcUser> {
 
     private final UserService userService;
+    private final AccessPolicyService accessPolicyService;
 
     // Spring Securityが提供する標準のOIDCユーザー取得処理。
     private final OidcUserService oidcUserService = new OidcUserService();
 
-    public CustomOidcUserService(UserService userService) {
+    public CustomOidcUserService(
+            UserService userService,
+            AccessPolicyService accessPolicyService
+    ) {
         this.userService = userService;
+        this.accessPolicyService = accessPolicyService;
     }
 
     // Google認証時にユーザー情報を取得・登録する。
@@ -32,6 +37,14 @@ public class CustomOidcUserService
         // Spring Securityの標準処理でOIDCユーザー情報を取得する。
         OidcUser oidcUser = oidcUserService.loadUser(userRequest);
 
+        // アプリの公開モードに応じて利用許可をチェックする。
+        if (!accessPolicyService.isAccessAllowed(oidcUser)) {
+            throw new OAuth2AuthenticationException(
+                    new OAuth2Error("access_not_allowed"),
+                    "このアカウントはアプリの利用が許可されていません。"
+            );
+        }
+
         // Googleアカウントの識別子を取得する。
         String googleSub = oidcUser.getSubject();
 
@@ -40,14 +53,6 @@ public class CustomOidcUserService
 
         // 表示名を取得する。
         String displayName = oidcUser.getFullName();
-
-        // Googleによるメールアドレスの確認状態をチェックする。
-        if (!Boolean.TRUE.equals(oidcUser.getEmailVerified())) {
-            throw new OAuth2AuthenticationException(
-                    new OAuth2Error("email_not_verified"),
-                    "メールアドレスが確認されていません。"
-            );
-        }
 
         try {
             // 家計簿アプリのユーザー情報を取得・登録・更新する。
